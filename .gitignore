@@ -10,3 +10,6 @@ dist/
 release/
 build/
 .venv-build/
+# Local API testing
+postman/
+.postman/

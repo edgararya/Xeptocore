@@ -55,8 +55,8 @@ Things to understand from this diagram:
 | History storage | JSON file | Local, single user, small data; see [section 4](#4-history-storage) |
 | REST | HTTP | One-shot operations: file detection, history, health |
 | Live scan | WebSocket | A connection that stays open for a stream of frames and results |
-| Development | Docker Compose (backend) + `npm run dev` | Avoids installing TensorFlow by hand on the developer's machine |
-| Packaging (planned) | PyInstaller + electron-builder (NSIS) | Not implemented yet |
+| Development | PyInstaller-built backend executable + `npm run dev` | The backend is packaged once with PyInstaller; the Electron frontend launches it automatically |
+| Packaging (planned) | PyInstaller + electron-builder (NSIS) | Windows installer bundles `backend.exe` |
 
 ## 3. Third-party integrations
 
@@ -64,7 +64,7 @@ None. All processing runs locally, with no cloud service, consistent with the go
 
 ## 4. History storage
 
-History is stored in one JSON file (`history.json`; the location can be changed with `HISTORY_FILE`). In Docker the file lives in the `./backend/data` volume, so it survives the container being recreated.
+History is stored in one JSON file (`history.json`; the location can be changed with `HISTORY_FILE`). The file lives in `backend/data`, so it survives restarts of the backend executable.
 
 - Access is protected by a lock inside `HistoryStore`; saving is best-effort (a failed file write does not take the backend down).
 - Every save **rewrites the whole file**. That is why live scan does not save every frame: one live scan connection summarises itself into a **single session entry** (the `LiveSession` class) that is updated at most every 5 seconds and written once more when the session ends.
@@ -101,8 +101,8 @@ flowchart LR
             Vite["Vite dev server :5173"]
             Electron["Electron<br/>XEPTOCORE_BACKEND_PORT=8000"]
         end
-        subgraph Docker["Docker Compose"]
-            Container["FastAPI + TensorFlow<br/>port 8000"]
+        subgraph Backend["PyInstaller executable"]
+            Exe["FastAPI + TensorFlow<br/>backend.exe<br/>port 8000"]
         end
         Weights[/"backend/weights"/]
         Data[/"backend/data<br/>history.json"/]
@@ -110,23 +110,19 @@ flowchart LR
     end
 
     Electron --> Vite
-    Electron -->|"HTTP and WebSocket to localhost:8000"| Container
-    Container --- Weights
-    Container --- Data
-    Container --- Code
+    Electron -->|"HTTP and WebSocket to localhost:8000"| Exe
+    Exe --- Weights
+    Exe --- Data
+    Exe --- Code
 ```
 
-Two folders are mounted into the container: the whole `backend` folder as `/app` (the code and `weights/`, which is not in git) and `backend/data` for the history file. Because the code is mounted, a backend change only needs `docker compose restart`. The API port is published on `127.0.0.1` only, so other machines on the network cannot reach it.
-
-### Target (not implemented yet)
-
-A Windows installer without Docker: Electron starts the PyInstaller-built backend as a child process, reads the port from the `Backend ready on port ...` line, and stops it when the app closes (`pythonBridge.js` already prepares this side). The model weights are bundled. The Vite build path (`dist/renderer`) also still has to be aligned with the path `index.js` loads in a production build.
+The backend runs as the PyInstaller-built executable (`backend/dist/backend/backend.exe`) rather than in a container. The API port is bound to `127.0.0.1` only, so other machines on the network cannot reach it. When you change backend code, rebuild the executable (`pyinstaller backend.spec --noconfirm --clean`) and restart it.
 
 ## 7. Sequence diagrams
 
 ### 7.1 Startup
 
-The backend is assumed to be running already (Docker). Electron determines its port from `XEPTOCORE_BACKEND_PORT` (or, in a packaged build later, from the backend process it starts itself), then opens the window and the widget. There is no loading screen and no `/health` check in the UI today: if the backend is not ready, the failure only shows up when an action runs (for example, the message "Backend is not ready yet").
+The backend is assumed to be running already (the PyInstaller-built executable). Electron determines its port from `XEPTOCORE_BACKEND_PORT` (or, in a packaged build, from the backend process it starts itself), then opens the window and the widget. There is no loading screen and no `/health` check in the UI today: if the backend is not ready, the failure only shows up when an action runs (for example, the message "Backend is not ready yet").
 
 ### 7.2 Upload a file
 
@@ -290,7 +286,7 @@ One flow serves both input sources; the difference is in how results are stored.
 | Live scan in the UI | A tab in the main window | A separate widget, the tray, and a button in the main window | It has to stay visible while the user is in another app |
 | Confidence shown in the UI | The raw fake probability | The probability of the winning label ("Real, 96%") | A small number next to "Real" reads as low confidence |
 | Result for a frame with no face | Not designed | A neutral result with `face_detected: false` | So it does not look like a genuine "real" result |
-| Running the backend | A PyInstaller executable | Docker in development; PyInstaller is still planned | |
+| Running the backend | A PyInstaller executable | PyInstaller-built executable in development and in the installer | |
 | Face detection | Not specified; the first version was a permissive Haar cascade | YuNet, with a stricter Haar cascade as a fallback | The first detector accepted almost anything as a face and gave meaningless verdicts on non-face content |
 | Concurrency | Inference called directly inside `async` handlers | Analysis runs in worker threads, one job at a time (a lock) | The event loop stays free for history, health, and new requests; the lock protects the shared models and detector |
 
@@ -298,7 +294,7 @@ One flow serves both input sources; the difference is in how results are stored.
 
 - **Analysis jobs run one at a time.** Inference and face detection run in worker threads, but a lock lets only one job run at once, because the models and the detector are shared. The server stays responsive, but a long video upload delays live scan frames until it finishes, and `processing_time_ms` includes the time spent waiting for the lock.
 - **The YuNet model file is not in the repository** (`weights/` is git-ignored). Without it the app falls back to a Haar cascade, which is stricter than the first version but still weaker, so results on small, tilted, or side-on faces are worse.
-- **No authentication and open CORS.** Docker publishes the port on `127.0.0.1` only, which is enough for local use; the packaged app must keep binding to localhost.
+- **No authentication and open CORS.** The backend binds to `127.0.0.1` only, which is enough for local use; the packaged app must keep binding to localhost.
 - **The whole history file is rewritten on every save.** Live scan limits this by writing the session every 5 seconds; if the backend dies abruptly, up to 5 seconds of the latest session data can be lost.
 - **Live scan captures the primary display only**, scaled down to a width of 1280 px, so very small faces can be missed.
 - **There is no loading screen, `/health` check in the UI, or error view for models that failed to load**, as designed in [`FLOW_DIAGRAM.md`](FLOW_DIAGRAM.md).

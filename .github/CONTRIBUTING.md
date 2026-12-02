@@ -4,7 +4,7 @@ Thanks for your interest in Xeptocore! It is a personal project built in the ope
 
 ## Ways to help
 
-- **Report a bug.** Include your OS, how you ran the backend (Docker or otherwise), what you did, what you expected, and what happened. Logs and error messages help a lot.
+- **Report a bug.** Include your OS, how you ran the backend (the PyInstaller executable or otherwise), what you did, what you expected, and what happened. Logs and error messages help a lot.
 - **Suggest an improvement.** Open an issue and describe the problem you want solved, not only the solution.
 - **Pick up a roadmap item.** The [roadmap in the README](README.md#roadmap) lists what is planned. Comment on the issue (or open one) before you start, so work is not duplicated.
 - **Improve the docs.** Typos, unclear steps, and missing explanations are all fair game.
@@ -21,7 +21,10 @@ The full steps are in [Getting started](README.md#getting-started). In short:
 
 ```bash
 # Backend (needs the model weights in backend/weights/)
-docker compose up -d --build
+# Build the PyInstaller executable once:
+cd backend
+pyinstaller backend.spec --noconfirm --clean
+# Then run the executable (backend/dist/backend/backend.exe), which binds to port 8000.
 
 # App
 cd frontend

@@ -29,7 +29,7 @@ flowchart TD
     E -. back .-> B
 ```
 
-**A. Open the app.** The main window appears. The backend must already be running (currently through Docker); there is no loading screen or `/health` check in the UI. If the backend is not ready, the failure only shows up when the first action runs, for example "Backend is not ready yet".
+**A. Open the app.** The main window appears. The backend must already be running (the PyInstaller-built executable); there is no loading screen or `/health` check in the UI. If the backend is not ready, the failure only shows up when the first action runs, for example "Backend is not ready yet".
 
 **B. Choose an input source.** Kept deliberately generic: adding a new source (for example a camera or a mobile device) only needs one more option at this point, without redrawing the flow. This matches the API's `source` parameter (`file_upload`, `desktop_screen`).
 

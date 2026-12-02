@@ -16,7 +16,7 @@ The contract of the backend API (`backend/app/main.py`). This document follows t
 ## Address and configuration
 
 - **Address:** `http://localhost:{PORT}`. The backend uses the `PORT` environment variable (default `8000`) and prints `[Xeptocore] Backend ready on port {PORT}` when it is ready.
-- **In development:** the backend runs in Docker (port `8000` is published on `127.0.0.1` only), and the Electron app is pointed at it with `XEPTOCORE_BACKEND_PORT=8000`. In a packaged build (not available yet), Electron will start the backend itself and read the port from that `Backend ready on port ...` line.
+- **In development:** the backend runs as the PyInstaller-built executable (port `8000` bound to `127.0.0.1` only), and the Electron app is pointed at it with `XEPTOCORE_BACKEND_PORT=8000`. In a packaged build, Electron starts the backend itself and reads the port from that `Backend ready on port ...` line.
 - **No authentication, and CORS is open (`*`).** The backend is designed as a local service; see the security notes below.
 
 | Constant | Value | Notes |
@@ -27,7 +27,7 @@ The contract of the backend API (`backend/app/main.py`). This document follows t
 | Maximum size | 10 MB for images, 100 MB for videos | |
 | Formats | `.jpg`, `.jpeg`, `.png`, `.mp4` | |
 | Video sampling | every 10th frame | Only frames that contain a face are analysed |
-| `HISTORY_FILE` | `backend/data/history.json` | Can be changed with an environment variable (in Docker: `/data/history.json`) |
+| `HISTORY_FILE` | `backend/data/history.json` | Can be changed with an environment variable |
 
 ## What `confidence` means
 
@@ -241,6 +241,6 @@ A session entry is created when the first frame is successfully analysed (a sess
 
 ## Security notes
 
-- There is no authentication and CORS is open. The Docker development setup publishes the port on `127.0.0.1` only, so other machines on the network cannot reach it; keep it that way, and do not expose the port to untrusted networks.
+- There is no authentication and CORS is open. The backend binds the port to `127.0.0.1` only, so other machines on the network cannot reach it; keep it that way, and do not expose the port to untrusted networks.
 - History stores only labels, scores, sources, frame counts, and timestamps, never images or frames.
 - See `SECURITY.md` in the repository root for the reporting policy.

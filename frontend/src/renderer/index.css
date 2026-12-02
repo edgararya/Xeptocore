@@ -1,0 +1,243 @@
+@import "tailwindcss";
+@config "../../tailwind.config.js";
+/*
+ * Minimal placeholder styling so the app is usable while the real visual
+ * design (desain.md) is implemented. Colors come from the semantic tokens in
+ * tailwind.config.js; every light-mode token has an explicit dark: pair.
+ */
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-body text-gray-900 dark:bg-gray-900 dark:text-gray-100;
+  }
+}
+
+@layer components {
+  .app {
+    @apply mx-auto max-w-3xl p-4;
+  }
+
+  .live-toggle {
+    @apply mb-3 flex items-center justify-end gap-3;
+  }
+
+  .live-toggle__status {
+    @apply text-caption text-gray-500 dark:text-gray-400;
+  }
+
+  .live-toggle__status--alert {
+    @apply text-danger dark:text-danger-dark;
+  }
+
+  .live-toggle__status--error {
+    @apply text-warning dark:text-warning-dark;
+  }
+
+  .live-toggle__button {
+    @apply rounded-lg bg-brand px-3 py-1.5 font-medium text-white dark:bg-brand-dark dark:text-gray-900;
+  }
+
+  .tab {
+    @apply rounded-t-lg border border-b-0 border-border px-4 py-2 dark:border-border-dark;
+  }
+
+  .tab--active {
+    @apply bg-surface font-medium text-brand dark:bg-surface-dark dark:text-brand-dark;
+  }
+
+  .app__content {
+    @apply rounded-b-lg rounded-tr-lg border border-border bg-surface p-4 dark:border-border-dark dark:bg-surface-dark;
+  }
+
+  .dropzone {
+    @apply flex min-h-48 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-border p-4 text-center dark:border-border-dark;
+  }
+
+  .dropzone--active {
+    @apply border-brand dark:border-brand-dark;
+  }
+
+  .upload-area__preview {
+    @apply max-h-64 max-w-full rounded-lg;
+  }
+
+  .detect-button {
+    @apply mt-3 rounded-lg bg-brand px-4 py-2 font-medium text-white dark:bg-brand-dark dark:text-gray-900;
+    @apply disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .upload-area__error {
+    @apply mt-3 text-danger dark:text-danger-dark;
+  }
+
+  .upload-area__result {
+    @apply mt-3 font-medium;
+  }
+
+  .result-panel {
+    @apply mt-4 rounded-lg border-2 border-border p-4 dark:border-border-dark;
+  }
+
+  .result-panel--real {
+    @apply border-safe dark:border-safe-dark;
+  }
+
+  .result-panel--fake {
+    @apply border-danger dark:border-danger-dark;
+  }
+
+  .result-panel--unknown {
+    @apply border-warning dark:border-warning-dark;
+  }
+
+  .result-panel__header {
+    @apply flex items-center justify-between gap-3;
+  }
+
+  .result-panel__verdict {
+    @apply text-heading;
+  }
+
+  .result-panel__verdict--real {
+    @apply text-safe dark:text-safe-dark;
+  }
+
+  .result-panel__verdict--fake {
+    @apply text-danger dark:text-danger-dark;
+  }
+
+  .result-panel__verdict--unknown {
+    @apply text-warning dark:text-warning-dark;
+  }
+
+  .result-panel__confidence {
+    @apply text-gray-500 dark:text-gray-400;
+  }
+
+  .result-panel__details {
+    @apply mt-3;
+  }
+
+  .result-panel__details summary {
+    @apply cursor-pointer text-caption text-gray-500 dark:text-gray-400;
+  }
+
+  .result-panel__scores {
+    @apply mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1;
+  }
+
+  .result-panel__scores dt {
+    @apply text-gray-500 dark:text-gray-400;
+  }
+
+  .result-panel__scores dd {
+    @apply font-medium;
+  }
+
+  .result-panel__note {
+    @apply mt-2 text-caption text-gray-500 dark:text-gray-400;
+  }
+
+  .history-list__toolbar {
+    @apply mb-3 flex items-center justify-end gap-2;
+  }
+
+  .history-list__refresh,
+  .history-item__delete {
+    @apply rounded-lg border border-border px-3 py-1 dark:border-border-dark;
+    @apply disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .history-list__confirm {
+    @apply flex items-center gap-2;
+  }
+
+  .history-list__confirm-yes {
+    @apply rounded-lg bg-danger px-3 py-1 font-medium text-white dark:bg-danger-dark dark:text-gray-900;
+  }
+
+  .history-list__error {
+    @apply mb-3 text-danger dark:text-danger-dark;
+  }
+
+  .history-list__empty,
+  .history-list__note {
+    @apply text-gray-500 dark:text-gray-400;
+  }
+
+  .history-list__items {
+    @apply flex flex-col gap-2;
+  }
+
+  .history-item {
+    @apply flex items-center gap-3 rounded-lg border border-border px-3 py-2 dark:border-border-dark;
+  }
+
+  .history-item__status {
+    @apply min-w-20 font-medium;
+  }
+
+  .history-item--real .history-item__status {
+    @apply text-safe dark:text-safe-dark;
+  }
+
+  .history-item--fake .history-item__status {
+    @apply text-danger dark:text-danger-dark;
+  }
+
+  .history-item__summary {
+    @apply text-caption text-gray-500 dark:text-gray-400;
+  }
+
+  .history-item__source {
+    @apply rounded-full bg-gray-200 px-2 py-0.5 text-caption dark:bg-gray-700;
+  }
+
+  .history-item__time {
+    @apply ml-auto text-caption text-gray-500 dark:text-gray-400;
+  }
+
+  /* Live scan widget window (always-on-top, ~280x88). The whole bar drags the window. */
+  .live-widget {
+    @apply flex h-screen items-center gap-3 border border-border bg-surface px-3 dark:border-border-dark dark:bg-surface-dark;
+    -webkit-app-region: drag;
+  }
+
+  .live-widget__dot {
+    @apply h-3 w-3 shrink-0 rounded-full bg-gray-400;
+  }
+
+  .live-widget--connecting .live-widget__dot,
+  .live-widget--scanning .live-widget__dot {
+    @apply animate-pulse bg-brand dark:bg-brand-dark;
+  }
+
+  .live-widget--alert .live-widget__dot {
+    @apply animate-pulse bg-danger dark:bg-danger-dark;
+  }
+
+  .live-widget--error .live-widget__dot {
+    @apply bg-warning dark:bg-warning-dark;
+  }
+
+  .live-widget__text {
+    @apply flex min-w-0 flex-1 flex-col;
+  }
+
+  .live-widget__title {
+    @apply truncate font-medium;
+  }
+
+  .live-widget--alert .live-widget__title {
+    @apply text-danger dark:text-danger-dark;
+  }
+
+  .live-widget__detail {
+    @apply truncate text-caption text-gray-500 dark:text-gray-400;
+  }
+
+  .live-widget__stop {
+    @apply rounded-lg border border-border px-3 py-1 dark:border-border-dark;
+    -webkit-app-region: no-drag;
+  }
+}

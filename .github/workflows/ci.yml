@@ -56,3 +56,31 @@ jobs:
 
       - name: Build the renderer
         run: npm run build:renderer
+
+  backend-exe-build:
+    name: Backend executable build (PyInstaller)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pyinstaller
+
+      - name: Build backend executable
+        run: pyinstaller backend.spec --noconfirm --clean
+
+      - name: Verify executable exists
+        run: |
+          if [ -f dist/backend/backend ] || [ -f dist/backend/backend.exe ]; then
+            echo "Backend executable built successfully"
+          else
+            echo "Backend executable not found"
+            exit 1
+          fi

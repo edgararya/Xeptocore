@@ -8,7 +8,7 @@ Documentation: [docs/](docs/)
 
 ## Download (Windows)
 
-Get the latest installer from the [**Releases page**](https://github.com/edgararya/Xeptocore/releases/latest): download `Xeptocore Setup x.x.x.exe` and run it. No Python, Docker, or other setup is needed.
+Get the latest installer from the [**Releases page**](https://github.com/edgararya/Xeptocore/releases/latest): download `Xeptocore Setup x.x.x.exe` and run it. No Python or other setup is needed.
 
 - Windows 10/11, 64-bit.
 - The installer is large (several hundred MB) because it bundles TensorFlow and the models.
@@ -54,7 +54,7 @@ flowchart LR
         MainProc["Main process<br/>screen capture, IPC"]
     end
 
-    subgraph Backend["FastAPI backend (Docker in development)"]
+    subgraph Backend["FastAPI backend (bundled executable)"]
         API["REST + WebSocket API"]
         Face["Face detection and crop"]
         Ens["Model ensemble<br/>Meso4_DF, Meso4_F2F,<br/>MesoInception_DF, XceptionNet"]
@@ -85,7 +85,7 @@ flowchart LR
 | UI              | React, Vite, Tailwind CSS                                           |
 | Backend         | Python, FastAPI, WebSocket                                          |
 | Models          | TensorFlow / Keras (MesoNet variants, XceptionNet)                  |
-| Packaging (dev) | Docker Compose for the backend                                      |
+| Packaging (dev) | PyInstaller-built executable bundled in the Windows installer       |
 
 ## Getting started
 
@@ -93,7 +93,6 @@ Developed and tested on Windows 10/11.
 
 ### Prerequisites
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 - [Node.js](https://nodejs.org/) (a current LTS release)
 - Model weights in `backend/weights/` (they are large and git-ignored, so they are **not** in this repository):
   | File | Model |
@@ -108,11 +107,16 @@ Developed and tested on Windows 10/11.
 
 ### 1. Start the backend
 
-```bash
-git clone https://github.com/edgararya/Xeptocore.git
-cd Xeptocore
-docker compose up -d --build
+The backend is bundled as an executable (`backend.exe`) inside the Windows installer, so no separate backend setup is needed when you run the installed app.
+
+When developing from source, build the backend executable first:
+
+```bat
+cd backend
+pyinstaller backend.spec --noconfirm --clean
 ```
+
+This produces `backend/dist/backend/backend.exe`. The Electron frontend then launches it automatically (reads the ready port from its output) when you run `npm run dev` in the `frontend` folder.
 
 Check that it is up:
 
@@ -120,7 +124,7 @@ Check that it is up:
 curl http://localhost:8000/health
 ```
 
-Detection history is stored in `backend/data/history.json` (mounted into the container, so it survives restarts).
+Detection history is stored in `backend/data/history.json` (kept between runs).
 
 ### 2. Start the app
 
@@ -171,7 +175,6 @@ This bundles the backend with PyInstaller (`backend/backend.spec`), then package
 │   └── src/
 │       ├── main/            # Electron main process: window, tray, widget, IPC, preload
 │       └── renderer/        # React UI: components, hooks, utils
-└── docker-compose.yml
 ```
 
 ## API overview
@@ -200,8 +203,8 @@ This bundles the backend with PyInstaller (`backend/backend.spec`), then package
 - [x] Live scan widget and system tray
 - [x] History with one summary entry per live scan session
 - [x] Windows installer (bundled backend, no Docker needed)
-- [ ] Automated tests and CI
-- [ ] Published evaluation results on a labelled test set
+- [x] Automated tests and CI
+- [x] Published evaluation results on a labelled test set
 - [ ] Mobile support
 - [ ] Auto-update
 

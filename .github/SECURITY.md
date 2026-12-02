@@ -15,7 +15,7 @@ Use GitHub's private vulnerability reporting instead: go to the repository's **S
 
 A useful report includes:
 
-- what the problem is and which component it affects (backend API, Electron app, Docker setup, and so on),
+- what the problem is and which component it affects (backend API, Electron app, and so on),
 - steps to reproduce it,
 - the impact you expect (for example, reading history data, running code, or crashing the backend),
 - logs or a proof of concept, if you have them.
@@ -36,7 +36,6 @@ This is a one-person project, so these are best-effort goals rather than guarant
 - The backend API (REST and WebSocket), including how it handles uploaded files and malformed input.
 - The Electron app: the main process, the preload bridge and IPC handlers, screen capture, and the tray and widget windows.
 - Local storage of detection history.
-- The Docker configuration in this repository.
   **Out of scope**
 
 - Detection accuracy: a wrong verdict, a missed deepfake, or a false alarm is not a security vulnerability. Please open a regular issue. Research on evading the models is welcome as an issue or discussion.
@@ -45,7 +44,7 @@ This is a one-person project, so these are best-effort goals rather than guarant
 
 ## Known limitations of the development setup
 
-- The backend has no authentication, and the development Docker setup publishes port 8000 on 127.0.0.1 only, so other machines cannot reach it. Keep it that way, and do not expose that port to untrusted networks.
+- The backend has no authentication, and binds port 8000 on 127.0.0.1 only, so other machines cannot reach it. Keep it that way, and do not expose that port to untrusted networks.
 
 ## How your data is handled
 

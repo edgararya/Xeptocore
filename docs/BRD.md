@@ -39,7 +39,7 @@ Xeptocore is built as a desktop app that runs locally on the user's machine, wit
 - Deepfake detection for audio or voice.
 - Analysis from a camera/webcam (this version only captures the screen).
 - Account or cross-device history sync.
-- A one-click installer (today the app runs in a development setup with Docker).
+- A one-click installer (today the app runs the PyInstaller-built backend executable in development).
 
 ## 4. Stakeholders
 

@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,6 +30,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: backend/requirements-test.txt
 
       # TensorFlow is not installed: the tests do not load the models.
       - name: Install test dependencies
@@ -49,6 +52,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
         run: |
@@ -59,7 +64,7 @@ jobs:
 
   backend-exe-build:
     name: Backend executable build (PyInstaller)
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     defaults:
       run:
         working-directory: backend
@@ -69,6 +74,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.10"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
 
       - name: Install dependencies
         run: pip install -r requirements.txt pyinstaller
@@ -77,10 +84,18 @@ jobs:
         run: pyinstaller backend.spec --noconfirm --clean
 
       - name: Verify executable exists
+        shell: pwsh
         run: |
-          if [ -f dist/backend/backend ] || [ -f dist/backend/backend.exe ]; then
-            echo "Backend executable built successfully"
-          else
-            echo "Backend executable not found"
+          if (Test-Path "dist/backend/backend.exe") {
+            Write-Host "Backend executable built successfully"
+          } else {
+            Write-Error "Backend executable not found"
             exit 1
-          fi
+          }
+
+      - name: Upload backend executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-exe
+          path: backend/dist/backend/
+          retention-days: 7

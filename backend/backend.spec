@@ -8,7 +8,14 @@
 
 from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_submodules
 
-datas = [('weights', 'weights')]
+import os
+
+# Model weights are large and git-ignored; they are not committed to the repo.
+# Only include them if present (developer machines / release builds), so CI
+# does not hard-fail when the folder is absent.
+datas = []
+if os.path.isdir('weights'):
+    datas.append(('weights', 'weights'))
 binaries = []
 hiddenimports = []
 

@@ -204,7 +204,7 @@ This bundles the backend with PyInstaller (`backend/backend.spec`), then package
 - [x] History with one summary entry per live scan session
 - [x] Windows installer (bundled backend, no Docker needed)
 - [x] Automated tests and CI
-- [x] Published evaluation results on a labelled test set
+- [ ] Published evaluation results on a labelled test set
 - [ ] Mobile support
 - [ ] Auto-update
 

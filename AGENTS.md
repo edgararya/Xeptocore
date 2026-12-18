@@ -14,7 +14,9 @@ Folder `docs/adr/` dan `docs/tickets/` adalah struktur cadangan mengikuti templa
 
 - `backend/` — FastAPI (Python). `app/main.py` REST + WebSocket, `app/detector.py` ensemble empat model, `app/face_utils.py` deteksi dan crop wajah, `app/scoring.py` skor ELA dan blur, `app/history.py` penyimpanan history, `app/live_session.py` agregasi sesi live scan, `app/schemas.py` model respons. Entry point: `server_entry.py` (executable PyInstaller) dan `run.py` (development). `weights/` dan `data/` git-ignored.
 - `frontend/` — Electron + React. `src/main/` berisi proses utama, preload, IPC, live scan/tray, dan `pythonBridge.js`; `src/renderer/` berisi UI (`App.jsx`, `components/`, `hooks/`, `utils/`).
-- `docs/` — dokumentasi; `testing/` aset uji (video); `build_windows.bat` membangun installer Windows.
+- `docs/` — dokumentasi.
+- `testing/` — aset uji (video).
+- `build_windows.bat` — membangun installer Windows.
 
 ## Aturan kerja
 

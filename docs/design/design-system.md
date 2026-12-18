@@ -4,7 +4,7 @@ The design tokens, components, and visual principles of Xeptocore. This document
 
 - Colour and typography tokens: `frontend/tailwind.config.js`
 - Component styling (placeholder, built on `@apply`): `frontend/src/renderer/index.css`
-- Flows and screens: [`FLOW_DIAGRAM.md`](FLOW_DIAGRAM.md)
+- Flows and screens: [`flow-diagram.md`](flow-diagram.md)
 
 ---
 

@@ -243,4 +243,4 @@ A session entry is created when the first frame is successfully analysed (a sess
 
 - There is no authentication and CORS is open. The backend binds the port to `127.0.0.1` only, so other machines on the network cannot reach it; keep it that way, and do not expose the port to untrusted networks.
 - History stores only labels, scores, sources, frame counts, and timestamps, never images or frames.
-- See `SECURITY.md` in the repository root for the reporting policy.
+- See `.github/SECURITY.md` for the reporting policy.

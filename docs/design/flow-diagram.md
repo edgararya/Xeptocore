@@ -1,6 +1,6 @@
 # Xeptocore: Flow Diagrams and User Flows
 
-The user flows and the list of screens for Xeptocore. This document was first used as the reference for wireframes; it has since been synchronised with the running app, and each screen is marked as **implemented** or **not implemented** (see section 4). Technical details are in [`TECHNICAL_DESIGN.md`](TECHNICAL_DESIGN.md), and the design tokens are in [`design-system.md`](design-system.md).
+The user flows and the list of screens for Xeptocore. This document was first used as the reference for wireframes; it has since been synchronised with the running app, and each screen is marked as **implemented** or **not implemented** (see section 4). Technical details are in [`technical-design.md`](technical-design.md), and the design tokens are in [`design-system.md`](design-system.md).
 
 ---
 

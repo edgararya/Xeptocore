@@ -1,6 +1,6 @@
 # Technical Design: Xeptocore
 
-The technical design of the system **as implemented**: the big picture of how it works, without going down to class-level details that change often. This document was first written before coding started and has since been synchronised with the code; the section [Differences from the original plan](#9-differences-from-the-original-plan) records what changed and why. The detailed API contract is in [`API_CONTRACT.md`](API_CONTRACT.md).
+The technical design of the system **as implemented**: the big picture of how it works, without going down to class-level details that change often. This document was first written before coding started and has since been synchronised with the code; the section [Differences from the original plan](#9-differences-from-the-original-plan) records what changed and why. The detailed API contract is in [`api-contract.md`](../specs/api-contract.md).
 
 ---
 
@@ -56,11 +56,11 @@ Things to understand from this diagram:
 | REST | HTTP | One-shot operations: file detection, history, health |
 | Live scan | WebSocket | A connection that stays open for a stream of frames and results |
 | Development | PyInstaller-built backend executable + `npm run dev` | The backend is packaged once with PyInstaller; the Electron frontend launches it automatically |
-| Packaging (planned) | PyInstaller + electron-builder (NSIS) | Windows installer bundles `backend.exe` |
+| Packaging | PyInstaller + electron-builder (NSIS), `build_windows.bat` | Windows installer bundles `backend.exe`; output in `frontend/release/` |
 
 ## 3. Third-party integrations
 
-None. All processing runs locally, with no cloud service, consistent with the goals in [`BRD.md`](BRD.md). Auto-update through GitHub Releases (`electron-updater`) is deferred to a later plan.
+None. All processing runs locally, with no cloud service, consistent with the goals in [`CONTEXT.md`](../CONTEXT.md). Auto-update through GitHub Releases (`electron-updater`) is deferred to a later plan.
 
 ## 4. History storage
 
@@ -69,7 +69,7 @@ History is stored in one JSON file (`history.json`; the location can be changed 
 - Access is protected by a lock inside `HistoryStore`; saving is best-effort (a failed file write does not take the backend down).
 - Every save **rewrites the whole file**. That is why live scan does not save every frame: one live scan connection summarises itself into a **single session entry** (the `LiveSession` class) that is updated at most every 5 seconds and written once more when the session ends.
 - Only `id`, `source`, `label`, `confidence`, `timestamp`, and, for live scan sessions, `frames_scanned` and `alert_count` are stored. No images, frames, or per-model scores.
-- The detailed entry shapes are in [`API_CONTRACT.md`](API_CONTRACT.md#history).
+- The detailed entry shapes are in [`api-contract.md`](../specs/api-contract.md#history).
 
 **Why not SQLite.** The original plan used SQLite with a `history` table and a `model_score` table (a one-to-many relation for per-model scores). For a single-user app with small data, a JSON file is enough, simpler, and needs no extra dependency. The consequences: there are no queries, and per-model scores are not kept in history. If history grows or per-entry detail is needed, migrating to SQLite is the natural next step.
 
@@ -117,6 +117,8 @@ flowchart LR
 ```
 
 The backend runs as the PyInstaller-built executable (`backend/dist/backend/backend.exe`) rather than in a container. The API port is bound to `127.0.0.1` only, so other machines on the network cannot reach it. When you change backend code, rebuild the executable (`pyinstaller backend.spec --noconfirm --clean`) and restart it.
+
+For the packaged Windows installer, run `build_windows.bat` (or `npm run dist` in `frontend/`): it builds `backend.exe` with PyInstaller, installs the frontend dependencies, and runs electron-builder (NSIS); the installer is written to `frontend/release/`. In the packaged app, Electron starts the bundled backend itself and reads the port from its `Backend ready on port ...` output (see `server_entry.py` and `frontend/src/main/pythonBridge.js`).
 
 ## 7. Sequence diagrams
 
@@ -297,13 +299,13 @@ One flow serves both input sources; the difference is in how results are stored.
 - **No authentication and open CORS.** The backend binds to `127.0.0.1` only, which is enough for local use; the packaged app must keep binding to localhost.
 - **The whole history file is rewritten on every save.** Live scan limits this by writing the session every 5 seconds; if the backend dies abruptly, up to 5 seconds of the latest session data can be lost.
 - **Live scan captures the primary display only**, scaled down to a width of 1280 px, so very small faces can be missed.
-- **There is no loading screen, `/health` check in the UI, or error view for models that failed to load**, as designed in [`FLOW_DIAGRAM.md`](FLOW_DIAGRAM.md).
-- **There are no automated tests or CI**, and model accuracy has not been measured on a labelled test set.
+- **There is no loading screen, `/health` check in the UI, or error view for models that failed to load**, as designed in [`flow-diagram.md`](flow-diagram.md).
+- **Automated tests and CI exist.** Backend unit tests live in `backend/tests/` (`test_face_utils.py`, `test_live_session.py`, `conftest.py`; run with `pytest`, they do not need TensorFlow or the model weights; see `requirements-test.txt`), and `.github/workflows/ci.yml` runs them on Python 3.10/3.12, builds the renderer, and builds the Windows backend executable. Model accuracy on a labelled test set is not documented under `docs/`; the root README roadmap marks evaluation results as published, but no evaluation artifact is present in this folder, so that status needs confirmation.
 - Only tested on Windows.
 
 ## 11. Cross-references
 
-- API contract: [`API_CONTRACT.md`](API_CONTRACT.md)
-- User flows and screens: [`FLOW_DIAGRAM.md`](FLOW_DIAGRAM.md)
+- API contract: [`api-contract.md`](../specs/api-contract.md)
+- User flows and screens: [`flow-diagram.md`](flow-diagram.md)
 - Design system: [`design-system.md`](design-system.md)
-- Business background and requirements: [`BRD.md`](BRD.md)
+- Business background and requirements: [`CONTEXT.md`](../CONTEXT.md)

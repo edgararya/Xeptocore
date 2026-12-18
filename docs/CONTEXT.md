@@ -5,7 +5,7 @@
 **Version:** 0.2 (synchronised with the implementation)
 **Author:** Gede Edgar Arya Saputra
 
-This document describes the business and user requirements. The technical design is in [`TECHNICAL_DESIGN.md`](TECHNICAL_DESIGN.md); the **Status** columns below show how far the current implementation meets each requirement.
+This document describes the business and user requirements. The technical design is in [`technical-design.md`](design/technical-design.md); the **Status** columns below show how far the current implementation meets each requirement.
 
 ---
 
@@ -39,7 +39,6 @@ Xeptocore is built as a desktop app that runs locally on the user's machine, wit
 - Deepfake detection for audio or voice.
 - Analysis from a camera/webcam (this version only captures the screen).
 - Account or cross-device history sync.
-- A one-click installer (today the app runs the PyInstaller-built backend executable in development).
 
 ## 4. Stakeholders
 
@@ -74,7 +73,7 @@ Xeptocore is built as a desktop app that runs locally on the user's machine, wit
 | At least 87% accuracy on test data | Not measured yet |
 | Live scan returns a result every interval without freezing the interface | Works in manual testing |
 | Image detection takes less than a few seconds | Not measured systematically (the `/detect` response already includes `processing_time_ms` for this purpose) |
-| The app can be packaged into an installer that installs without setting up a Python environment by hand | Not yet |
+| The app can be packaged into an installer that installs without setting up a Python environment by hand | Met (build via `build_windows.bat` / electron-builder NSIS) |
 
 ## 8. Risks
 
@@ -84,7 +83,7 @@ Xeptocore is built as a desktop app that runs locally on the user's machine, wit
 | A permissive face detector can give a verdict on objects that are not faces | Replaced the permissive Haar detector with YuNet; the Haar cascade is kept only as a stricter fallback | Applied (needs the YuNet model file in `backend/weights/`) |
 | A large installer because of TensorFlow | Consider migrating to TFLite or ONNX Runtime | Not yet |
 | Live scan is heavy on low-spec laptops | Make the scan interval adjustable (today it is fixed at 1 second by the backend) | Not yet |
-| Test data and screenshots contain other people's faces | The privacy rules in `CONTRIBUTING.md`: no images of people without permission in the repository, issues, or screenshots | Applied |
+| Test data and screenshots contain other people's faces | The privacy rules in `.github/CONTRIBUTING.md`: no images of people without permission in the repository, issues, or screenshots | Applied |
 
 ---
 
